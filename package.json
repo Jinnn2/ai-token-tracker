@@ -1,0 +1,19 @@
+{
+  "name": "antigravity-token-tracker",
+  "version": "1.0.0",
+  "description": "Desktop Application for Antigravity Token Statistics and Cost Monitoring",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dev": "electron ."
+  },
+  "keywords": [
+    "antigravity",
+    "token-tracker",
+    "gemini",
+    "claude",
+    "llm-monitoring"
+  ],
+  "author": "Antigravity",
+  "license": "MIT"
+}

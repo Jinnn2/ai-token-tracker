@@ -1,0 +1,10 @@
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Local data cache
+disk_cache.json
+
+# Node / Electron (optional)
+node_modules/
