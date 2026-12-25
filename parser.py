@@ -755,9 +755,10 @@ def parse_codex_jsonl_session(fp, usd_to_cny=7.25):
         return None
         
     cache_key = (fp, mtime, size, usd_to_cny)
+    file_uuid = os.path.basename(fp).replace('.jsonl', '')[-36:]
     if cache_key in _CODEX_JSONL_CACHE:
         cached_res = _CODEX_JSONL_CACHE[cache_key]
-        if cached_res and isinstance(cached_res, dict):
+        if cached_res and isinstance(cached_res, dict) and cached_res.get('conv_id') == file_uuid:
             needs_recalc = any(
                 req.get('pricing_rates') != get_model_price_rates(req.get('model'))
                 for req in cached_res.get('requests', [])
@@ -806,8 +807,9 @@ def parse_codex_jsonl_session(fp, usd_to_cny=7.25):
                     entry_ts = d.get('timestamp') or (p.get('timestamp') if isinstance(p, dict) else None)
                     
                     if t == 'session_meta' and isinstance(p, dict):
-                        sid = p.get('session_id') or p.get('id')
-                        workspace = p.get('cwd')
+                        if not sid:
+                            sid = p.get('id') or p.get('session_id')
+                        workspace = p.get('cwd') or workspace
                     elif t == 'turn_context' and isinstance(p, dict):
                         if p.get('model'):
                             current_model = p.get('model')
@@ -1062,7 +1064,8 @@ def parse_cc_switch_data(usd_to_cny=7.25, force=False):
                 total_output += c_obj['output_tokens']
                 total_thoughts += c_obj['thoughts_tokens']
                 
-                convs_agg[sid] = c_obj
+                agg_key = sid if sid not in convs_agg else uuid_part
+                convs_agg[agg_key] = c_obj
                 
                 for r in c_obj['requests']:
                     m_key = r['model']
